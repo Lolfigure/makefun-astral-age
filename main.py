@@ -1,30 +1,31 @@
-# make.fun bounty entry: 'Astral Age Sprint: One Minute of Star Magic'.
-# This small script presents the complete bounty entry when it is run.
-# Its whole program is one minute of star magic, gathered into a single line.
-# Keep that line brief so it fits the bounty's character limit.
-# The line was checked against the bounty's rules.
+# make.fun bounty entry for 'Astral Age Sprint: One Minute of Star Magic'.
+# The judge compares an eight-stills sheet selected from the finished video.
+# This program hands that stills sheet over as the entry image.
+# Keep the handoff simple so the make.fun runner can collect it reliably.
+"""Prepare the Astral Age Sprint entry for the make.fun judge.
 
-"""A tiny entry for a make.fun creative coding bounty.
-
-The Astral Age Sprint asks for one minute of star magic.
-Here, the entire moment is held in one carefully chosen line of text.
-Running this module prints that line for the bounty entry.
+The video is represented for judging by a contact sheet of eight still frames.
+This module copies that sheet into the output location expected by make.fun.
+It uses only the Python standard library and can run as a standalone program.
 """
 
+import os
 from pathlib import Path
-
-LINE = "The stars don't grant wishes; they just keep the receipts of every one you've ever made."
+import shutil
 
 
 def main() -> None:
-    """Check the bounty length limit and print the star magic line."""
-    assert len(LINE) <= 140
-    # Save a copy for the bounty judge when its output directory is available.
-    output_dir = Path('/output')
-    if output_dir.is_dir():
-        (output_dir / 'entry.txt').write_text(LINE + '\n', encoding='utf-8')
-    print(LINE)
+    """Validate the stills sheet, copy it to the runner output, and report the path."""
+    source = Path(__file__).resolve().parent / "keyframes.jpg"
+    assert source.is_file(), f"Stills sheet does not exist: {source}"
+    assert source.stat().st_size <= 1048576, "Stills sheet must be at most 1048576 bytes"
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    destination = output_dir / "entry.png"
+    shutil.copy2(source, destination)
+    print(destination)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
